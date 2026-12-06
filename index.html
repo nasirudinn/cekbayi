@@ -44,14 +44,15 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;st
 .big{width:230px;height:230px;animation:bn 2.4s ease-in-out infinite}.logo{font-size:60px;font-weight:800;margin:4px 0 0;line-height:1}.logo span{color:#ff7a8a}.sp p{font-weight:700;margin:6px 0 26px;font-size:17px}
 .sp button{border:0;background:var(--tx);color:var(--card);border-radius:30px;padding:15px 34px;font-size:18px;font-weight:800;box-shadow:0 8px 20px #0003}
 .fl{position:absolute;font-size:30px;animation:bn 3s ease-in-out infinite}@keyframes bn{50%{transform:translateY(-12px)}}
+.mo{position:fixed;inset:0;z-index:120;background:#14142899;display:flex;align-items:center;justify-content:center;padding:18px}.mo:empty{display:none}.mc{background:var(--card);border-radius:26px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 12px 40px #0005}.mc h2{margin:4px 0}.mc input{margin:6px 0}.mc p{margin:4px 0 10px;color:var(--mut);font-weight:600;font-size:14px}.lk{background:none;border:0;color:var(--mut);font-weight:700;padding:10px;width:100%}.err{color:#e03131;font-weight:700;font-size:13px;min-height:18px}.bb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bb button{border:2px solid transparent;background:var(--card);border-radius:16px;padding:8px 14px;font-weight:700}.bb .on{border-color:var(--ac);background:var(--s2)}
 </style></head><body>
 <svg style="display:none"><symbol id="bb" viewBox="0 0 200 200"><path d="M46 200Q46 128 100 128T154 200Z" fill="#8fe0d2"/><circle cx="58" cy="156" r="13" fill="#ffd2b0"/><circle cx="142" cy="156" r="13" fill="#ffd2b0"/><circle cx="42" cy="90" r="11" fill="#ffd2b0"/><circle cx="158" cy="90" r="11" fill="#ffd2b0"/><circle cx="100" cy="86" r="58" fill="#ffdcbf"/><path d="M94 30Q82 8 106 12Q98 22 108 30" fill="none" stroke="#6b4a3a" stroke-width="6" stroke-linecap="round"/><ellipse cx="66" cy="106" rx="11" ry="7" fill="#ffa3a3" opacity=".7"/><ellipse cx="134" cy="106" rx="11" ry="7" fill="#ffa3a3" opacity=".7"/><circle cx="78" cy="88" r="9" fill="#3b2f4a"/><circle cx="122" cy="88" r="9" fill="#3b2f4a"/><circle cx="81" cy="85" r="3.2" fill="#fff"/><circle cx="125" cy="85" r="3.2" fill="#fff"/><path d="M88 110Q100 127 112 110Z" fill="#ff8f8f"/></symbol></svg>
 <div class="sp" id="sp"><span class="fl" style="top:12%;left:10%">⭐</span><span class="fl" style="top:20%;right:12%;animation-delay:.6s">✨</span><span class="fl" style="top:60%;left:6%;animation-delay:1.1s">🍼</span><span class="fl" style="top:64%;right:8%;animation-delay:.3s">🧸</span>
 <svg class="big"><use href="#bb"/></svg><h1 class="logo">Cek<span>Bayi</span></h1><p>Tinggal centang, hati lebih tenang.</p><button data-a="start">Mulai hari ini →</button></div>
-<main id="app"></main>
+<div class="mo" id="md"></div><main id="app"></main>
 <nav><button data-a="tab" data-p="0"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hari Ini</button><button data-a="tab" data-p="1"><svg viewBox="0 0 24 24"><path d="M5 21V12M12 21V4M19 21v-6"/></svg>Laporan</button><button data-a="tab" data-p="2"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="8" cy="17" r="2" fill="var(--card)"/></svg>Pengaturan</button></nav>
 <script>
-let S={baby:'',birth:'',days:{}},T=0,D=today(),SP=true,MSG='';
+let ALL={cur:'b1',list:{b1:{baby:'',birth:'',days:{}}}},S=ALL.list.b1,T=0,D=today(),SP=true,MSG='',MODAL='',TMP={n:'',b:''},SK=false,ERR='';
 try{if(sessionStorage.getItem('cbs'))SP=false}catch(_){}
 const DN=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],FACE=['😟','😕','😐','🙂','😊'];
 const CON=[['😄','Ceria'],['🙂','Biasa saja'],['😣','Rewel'],['🤒','Kurang fit']];
@@ -61,8 +62,10 @@ const SEC=[['🌅','Rutinitas Pagi','s1',[['a1','Ganti popok pagi'],['a2','Menyu
 const TOT=SEC.reduce((a,s)=>a+s[3].length,0);
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function today(){return ymd(new Date())}
-function load(){try{const r=localStorage.getItem('cb1');if(r)S=JSON.parse(r)}catch(_){}}
-function save(){try{localStorage.setItem('cb1',JSON.stringify(S))}catch(_){}}
+function adopt(o){if(o&&o.list&&o.cur&&o.list[o.cur])ALL=o;else if(o&&o.days)ALL={cur:'b1',list:{b1:o}};else throw 0;S=ALL.list[ALL.cur];S.days=S.days||{}}
+function load(){try{const r=localStorage.getItem('cb1');if(r)adopt(JSON.parse(r))}catch(_){}}
+function save(){try{localStorage.setItem('cb1',JSON.stringify(ALL))}catch(_){}}
+const chipsB=()=>Object.keys(ALL.list).map((k,i)=>`<button class="${k==ALL.cur?'on':''}" data-a="switch" data-p="${k}">${esc(ALL.list[k].baby)||'Bayi '+(i+1)}</button>`).join('');
 function day(d){d=d||D;return S.days[d]||(S.days[d]={chk:{},cond:'',feeds:[],sleeps:[],wet:0,dirty:0,calm:0,rest:0,ask:'',good:'',sched:''})}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function nowT(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
@@ -76,7 +79,7 @@ const tl=(f,x)=>(x[f].map((h,i)=>`<span class="tag">${h}<u data-a="del" data-p="
 const scale=(k,v)=>`<div class="sc">${FACE.map((f,i)=>`<button class="${v==i+1?'on':''}" data-a="sc" data-p="${k}|${i+1}">${f}</button>`).join('')}</div>`;
 function vT(){const x=day(),p=pct(D),a=age(D);
 let h=`<section class="hd"><div class="hr"><svg class="av"><use href="#bb"/></svg><div><div class="hi">Hai, ${esc(S.baby)||'si kecil'}! 👋</div><div class="ag">🎂 ${a||'Isi tanggal lahir di Pengaturan'}</div></div></div><div class="pb"><i style="width:${p}%"></i></div><div class="pn"><span>${p}% selesai</span><span>🔥 ${streak()} hari beruntun</span></div><div class="wk">${last(7).map(d=>`<span class="${pct(d)>0?'on':''}">${DN[new Date(d+'T00:00:00').getDay()]}</span>`).join('')}</div></section>`;
-h+=`<section class="card"><p class="lb" style="margin-top:0">📅 Tanggal</p><input type="date" value="${D}" data-f="D"></section>`;
+if(Object.keys(ALL.list).length>1)h+=`<div class="bb">${chipsB()}</div>`;h+=`<section class="card"><p class="lb" style="margin-top:0">📅 Tanggal</p><input type="date" value="${D}" data-f="D"></section>`;
 h+=`<section class="card">${hd(['💙','Info Hari Ini','s0'])}<p class="lb" style="margin-top:0">Kondisi bayi pagi ini</p><div class="row">${CON.map(c=>`<button class="em ${x.cond==c[1]?'on':''}" data-a="cond" data-p="${c[1]}"><b>${c[0]}</b>${c[1]}</button>`).join('')}</div><p class="lb">Jadwal penting (imunisasi, kontrol, dll.)</p><input type="text" value="${esc(x.sched)}" data-f="sched" placeholder="Contoh: imunisasi jam 10.00"></section>`;
 SEC.forEach((s,si)=>{h+=`<section class="card">${hd(s)}${s[3].map(i=>`<label class="it ${x.chk[i[0]]?'on':''}"><input type="checkbox" data-id="${i[0]}" ${x.chk[i[0]]?'checked':''}><span>${i[1]}</span></label>`).join('')}</section>`;
 if(si==0)h+=`<section class="card">${hd(['🍼','Makan, Tidur, dan Popok','s4'])}<p class="lb" style="margin-top:0">🍼 Jam menyusu / minum susu</p>${tl('feeds',x)}<p class="lb">😴 Jam tidur dan bangun</p>${tl('sleeps',x)}<div class="g2">${[['💧','Popok basah','wet'],['💩','Popok kotor','dirty']].map(c=>`<div class="ct"><b>${c[0]}</b><small>${c[1]}</small><div><button data-a="cnt" data-p="${c[2]}|-1">−</button><em>${x[c[2]]}</em><button data-a="cnt" data-p="${c[2]}|1">+</button></div></div>`).join('')}</div></section>`});
@@ -90,21 +93,33 @@ return `<h1 style="margin:8px 4px 0">📊 Laporan 7 Hari</h1><p class="lb" style
 <section class="card"><div class="ch"><h2>Checklist per hari</h2></div><div class="bars">${ds.map(d=>`<div><div class="bw"><i style="height:${Math.max(pct(d),4)}%"></i></div>${DN[new Date(d+'T00:00:00').getDay()]}</div>`).join('')}</div></section>
 <section class="card">${hd(['🩺','Pertanyaan untuk dokter','s4'])}${q?'<ul>'+q+'</ul>':'<p class="lb">Belum ada.</p>'}</section>
 <section class="card">${hd(['📋','Salin untuk dokter/pasangan','s0'])}<textarea id="rp" rows="7" readonly>${esc(report())}</textarea><button class="pri" data-a="copy">Salin laporan</button></section>`}
-function vS(){return `<h1 style="margin:8px 4px">⚙️ Pengaturan</h1><section class="card"><svg class="bg2"><use href="#bb"/></svg><p class="lb">Nama bayi</p><input type="text" value="${esc(S.baby)}" data-f="baby" placeholder="Nama si kecil"><p class="lb">Tanggal lahir bayi (usia dihitung otomatis setiap hari)</p><input type="date" value="${S.birth||''}" data-f="birth"></section>
+function vS(){return `<h1 style="margin:8px 4px">⚙️ Pengaturan</h1><section class="card">${hd(['👶','Profil Bayi','s4'])}<div class="bb">${chipsB()}</div><button class="add" data-a="newbaby">＋ Tambah bayi baru</button><button class="add" style="border-color:#e03131;color:#e03131" data-a="reset">🗑️ Reset data</button></section><section class="card"><svg class="bg2"><use href="#bb"/></svg><p class="lb">Nama bayi</p><input type="text" value="${esc(S.baby)}" data-f="baby" placeholder="Nama si kecil"><p class="lb">Tanggal lahir bayi (usia dihitung otomatis setiap hari)</p><input type="date" value="${S.birth||''}" data-f="birth"></section>
 <section class="card">${hd(['📲','Pasang di layar utama','s2'])}<p class="lb" style="margin:0">Buka di browser HP, pilih “Tambahkan ke Layar Utama” agar terbuka seperti aplikasi.</p></section>
-<section class="card">${hd(['💾','Cadangan data','s3'])}<p class="lb" style="margin-top:0">Salin teks ini untuk memindahkan data ke perangkat lain.</p><textarea id="bk" rows="3">${esc(JSON.stringify(S))}</textarea><button class="pri" data-a="restore">Pulihkan dari teks di atas</button><p class="lb">${MSG}</p></section>`}
-function render(){const y=window.scrollY;document.getElementById('app').innerHTML=[vT,vR,vS][T]();document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==T));window.scrollTo(0,y)}
+<section class="card">${hd(['💾','Cadangan data','s3'])}<p class="lb" style="margin-top:0">Salin teks ini untuk memindahkan data ke perangkat lain.</p><textarea id="bk" rows="3">${esc(JSON.stringify(ALL))}</textarea><button class="pri" data-a="restore">Pulihkan dari teks di atas</button><p class="lb">${MSG}</p></section>`}
+function modal(){if(!MODAL)return'';const f=(t,b)=>`<div class="mc"><svg class="bg2"><use href="#bb"/></svg><h2>${t}</h2><p>Isi nama dan tanggal lahir si kecil agar usia terhitung otomatis.</p><input type="text" value="${esc(TMP.n)}" data-f="mn" placeholder="Nama bayi"><input type="date" value="${TMP.b}" max="${today()}" data-f="mbd"><div class="err">${ERR}</div><button class="pri" data-a="${b}">Simpan</button><button class="lk" data-a="mskip">${b=='msave'?'Nanti saja':'Batal'}</button></div>`;
+if(MODAL=='reset')return`<div class="mc"><h2>Reset data?</h2><p>Pilih yang mau dihapus. Tindakan ini tidak bisa dibatalkan.</p><button class="pri" style="background:#e8590c" data-a="rdays">Hapus semua catatan harian bayi ini</button><button class="pri" style="background:#e03131" data-a="rdel">Hapus profil bayi ini beserta datanya</button><button class="lk" data-a="mskip">Batal</button></div>`;
+return f(MODAL=='new'?'Tambah bayi baru 👶':'Kenalan dulu yuk! 👶',MODAL=='new'?'madd':'msave')}
+function render(){if(!SP&&!MODAL&&!SK&&!S.baby&&!S.birth)MODAL='setup';const y=window.scrollY;document.getElementById('md').innerHTML=modal();document.getElementById('app').innerHTML=[vT,vR,vS][T]();document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==T));window.scrollTo(0,y)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,p=t.dataset.p||'',x=T==0?day():null;
-if(a=='start'){SP=false;try{sessionStorage.setItem('cbs','1')}catch(_){}document.getElementById('sp').classList.add('off');return}
+if(a=='start'){SP=false;try{sessionStorage.setItem('cbs','1')}catch(_){}document.getElementById('sp').classList.add('off');render();return}
 if(a=='copy'){const r=document.getElementById('rp');r.select();try{navigator.clipboard.writeText(r.value)}catch(_){document.execCommand('copy')}return}
 if(a=='tab'){T=+p;MSG='';window.scrollTo(0,0)}
 else if(a=='cond')x.cond=p;else if(a=='add')x[p].push(nowT());
 else if(a=='del'){const q=p.split('|');x[q[0]].splice(+q[1],1)}
 else if(a=='cnt'){const q=p.split('|');x[q[0]]=Math.max(0,x[q[0]]+ +q[1])}
 else if(a=='sc'){const q=p.split('|');x[q[0]]=+q[1]}
-else if(a=='restore'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o.days)throw 0;S=o;MSG='Data dipulihkan ✔'}catch(_){MSG='Teks tidak valid'}}
+else if(a=='newbaby'){MODAL='new';TMP={n:'',b:''};ERR=''}
+else if(a=='reset')MODAL='reset';
+else if(a=='mskip'){MODAL='';SK=true;ERR=''}
+else if(a=='msave'||a=='madd'){const n=TMP.n.trim(),b=TMP.b;if(!n||!b||b>today()){ERR=!n||!b?'Isi nama dan tanggal lahir ya':'Tanggal lahir tidak boleh di masa depan';render();return}
+if(a=='madd'){const id='b'+Date.now();ALL.list[id]={baby:n,birth:b,days:{}};ALL.cur=id;S=ALL.list[id];T=0}else{S.baby=n;S.birth=b}
+MODAL='';ERR='';TMP={n:'',b:''}}
+else if(a=='switch'){if(ALL.list[p]){ALL.cur=p;S=ALL.list[p]}}
+else if(a=='rdays'){S.days={};MODAL=''}
+else if(a=='rdel'){delete ALL.list[ALL.cur];const k=Object.keys(ALL.list);if(!k.length){ALL.list.b1={baby:'',birth:'',days:{}};ALL.cur='b1'}else ALL.cur=k[0];S=ALL.list[ALL.cur];MODAL='';SK=false;T=0}
+else if(a=='restore'){try{adopt(JSON.parse(document.getElementById('bk').value));MSG='Data dipulihkan ✔'}catch(_){MSG='Teks tidak valid'}}
 save();render()});
-document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;if(f=='D'){D=t.value||today();render();return}if(f=='baby'||f=='birth')S[f]=t.value;else day()[f]=t.value;save()});
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;if(f=='mn'||f=='mbd'){TMP[f=='mn'?'n':'b']=t.value;return}if(f=='D'){D=t.value||today();render();return}if(f=='baby'||f=='birth')S[f]=t.value;else day()[f]=t.value;save()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.id){day().chk[t.dataset.id]=t.checked;save();render()}});
 load();if(!SP)document.getElementById('sp').classList.add('off');render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
